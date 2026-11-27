@@ -700,21 +700,52 @@ module.exports = function (app, conexao) {
             const idObra = achado[0].id_obra;
             const idTipo = await tipoPorNome(o.tipo);
 
-            await db.query(
-                "UPDATE obra SET titulo = ?, sinopse = ?, capa = ?, autor = ?, id_tipo = ? WHERE id_obra = ?",
-                [String(o.titulo).trim(), vazioParaNulo(o.sinopse), vazioParaNulo(o.capa),
-                 vazioParaNulo(o.autor), idTipo, idObra]);
+            const conexaoTransacao = await conexao.promise().getConnection();
+            try {
+                await conexaoTransacao.beginTransaction();
 
-            await salvarGeneros(idObra, o.generos);
+                await conexaoTransacao.execute(
+                    "UPDATE obra SET titulo = ?, sinopse = ?, capa = ?, autor = ?, id_tipo = ? WHERE id_obra = ?",
+                    [String(o.titulo).trim(), vazioParaNulo(o.sinopse), vazioParaNulo(o.capa),
+                     vazioParaNulo(o.autor), idTipo, idObra]);
 
-            await db.query(
-                `UPDATE item_diario SET nota = ?, status = ?, data_inicio = ?, data_conclusao = ?,
-                 imagens = ?, texto = ?, melhores_momentos = ?, citacoes = ?, favorito = ?
-                 WHERE id_item = ?`,
-                [limparNota(b.nota), b.status, vazioParaNulo(b.dataInicio),
-                 vazioParaNulo(b.dataConclusao), JSON.stringify(combinarMidias(b.imagens, b.videos || [], b.rotacoesVideos)),
-                 vazioParaNulo(b.texto), vazioParaNulo(b.melhoresMomentos),
-                 vazioParaNulo(b.citacoes), b.favorito ? 1 : 0, idItem]);
+                await conexaoTransacao.execute(
+                    "DELETE FROM obra_genero WHERE id_obra = ?",
+                    [idObra]);
+
+                for (const nomeGenero of (Array.isArray(o.generos) ? o.generos : [])) {
+                    let [generosEncontrados] = await conexaoTransacao.execute(
+                        "SELECT id_genero FROM genero WHERE nome = ?",
+                        [nomeGenero]);
+
+                    if (generosEncontrados.length === 0) {
+                        const [novoGenero] = await conexaoTransacao.execute(
+                            "INSERT INTO genero (nome) VALUES (?)",
+                            [nomeGenero]);
+                        generosEncontrados = [{ id_genero: novoGenero.insertId }];
+                    }
+
+                    await conexaoTransacao.execute(
+                        "INSERT IGNORE INTO obra_genero (id_obra, id_genero) VALUES (?, ?)",
+                        [idObra, generosEncontrados[0].id_genero]);
+                }
+
+                await conexaoTransacao.execute(
+                    `UPDATE item_diario SET nota = ?, status = ?, data_inicio = ?, data_conclusao = ?,
+                     imagens = ?, texto = ?, melhores_momentos = ?, citacoes = ?, favorito = ?
+                     WHERE id_item = ?`,
+                    [limparNota(b.nota), b.status, vazioParaNulo(b.dataInicio),
+                     vazioParaNulo(b.dataConclusao), JSON.stringify(combinarMidias(b.imagens, b.videos || [], b.rotacoesVideos)),
+                     vazioParaNulo(b.texto), vazioParaNulo(b.melhoresMomentos),
+                     vazioParaNulo(b.citacoes), b.favorito ? 1 : 0, idItem]);
+
+                await conexaoTransacao.commit();
+            } catch (erroTransacao) {
+                await conexaoTransacao.rollback();
+                throw erroTransacao;
+            } finally {
+                conexaoTransacao.release();
+            }
 
             const progresso = await atualizarProgresso(idUsuario);
 

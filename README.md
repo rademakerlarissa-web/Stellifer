@@ -257,7 +257,13 @@ O modelo foi pensado para representar os principais elementos da aplicação, in
 
 As relações entre entidades são representadas através de estruturas relacionais e tabelas intermediárias quando necessário, evitando a duplicação de informações e mantendo a organização dos dados.
 
+![Modelo Entidade-Relacionamento do Stellifer](imagens/MER.png)
+
 Para que as mídias sejam armazenadas corretamente, `item_diario.imagens` e `anotacao.imagens` devem ser do tipo `LONGTEXT`: ambas guardam listas JSON com imagens em base64, e `item_diario.imagens` também guarda referências de vídeos. Links do YouTube são armazenados apenas pelo identificador do vídeo, sem copiar o arquivo para o banco. Vídeos MP4/WebM salvos em versões anteriores permanecem compatíveis. Se alguma coluna existente usar um tipo menor, migre-a para `LONGTEXT`, preservando as restrições de nulabilidade e valor padrão já configuradas. Para conferir os tipos atuais, use `SHOW COLUMNS FROM item_diario LIKE 'imagens';` e `SHOW COLUMNS FROM anotacao LIKE 'imagens';`.
+
+Para a apresentação acadêmica, consulte o [roteiro completo](docs/apresentacao.md), incluindo modelagem, álgebra relacional, objetos SQL, índice, transação e conexão da aplicação com o banco.
+
+Para criar uma base nova, use `sql/Stellifer_db1.sql`. Para atualizar uma base que já contém dados, use `sql/01_migrar_banco_existente.sql`; não execute o script de criação inicial sobre a base existente. Os testes seguros para a apresentação estão em `sql/02_testes_apresentacao.sql`.
 
 
 ---

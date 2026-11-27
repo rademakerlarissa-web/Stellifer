@@ -192,6 +192,12 @@
             return gruposPorObra.get(chave);
         }
 
+        function obraPodeAparecerNoCarrossel(item) {
+            if (item.nota === null || item.nota === undefined || item.nota === "") { return true; }
+            const nota = Number(item.nota);
+            return !Number.isFinite(nota) || nota > 2;
+        }
+
         function adicionarImagem(grupo, src, alt) {
             if (typeof src !== "string" || !src.trim() || usadas.has(src)) { return; }
             usadas.add(src);
@@ -216,17 +222,20 @@
             citacoes.forEach(function (citacao) {
                 citacoesInicio.push({ citacao: citacao, obra: titulo });
             });
-            if (item.obra) {
-                adicionarImagem(grupo, item.obra.capa, "Capa de " + titulo);
+            if (obraPodeAparecerNoCarrossel(item)) {
+                if (item.obra) {
+                    adicionarImagem(grupo, item.obra.capa, "Capa de " + titulo);
+                }
+                (Array.isArray(item.imagens) ? item.imagens : []).forEach(function (src, index) {
+                    adicionarImagem(grupo, src, "Imagem " + (index + 1) + " de " + titulo);
+                });
             }
-            (Array.isArray(item.imagens) ? item.imagens : []).forEach(function (src, index) {
-                adicionarImagem(grupo, src, "Imagem " + (index + 1) + " de " + titulo);
-            });
         });
 
         anotacoes.forEach(function (anotacao) {
             const titulo = anotacao.obraTitulo || "anotação";
             const item = itens.find(function (obra) { return String(obra.id) === String(anotacao.itemId); });
+            if (item && !obraPodeAparecerNoCarrossel(item)) { return; }
             const citacoes = item ? extrairCitacoes(item.citacoes) : [];
             const grupo = grupoDaObra(anotacao.itemId, titulo, citacoes);
             (Array.isArray(anotacao.imagens) ? anotacao.imagens : []).forEach(function (src, index) {

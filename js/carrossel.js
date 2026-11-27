@@ -185,11 +185,11 @@
         return slide;
     }
 
-    function imagemHorizontal(dados) {
+    function imagemValida(dados) {
         return new Promise(function (resolve) {
             const imagem = new Image();
             imagem.onload = function () {
-                resolve(imagem.naturalWidth / imagem.naturalHeight >= 1.2);
+                resolve(imagem.naturalWidth > 0 && imagem.naturalHeight > 0);
             };
             imagem.onerror = function () { resolve(false); };
             imagem.src = dados.imagem;
@@ -339,7 +339,7 @@
         const versao = ++renderVersion;
         const imagensValidas = Array.isArray(imagens)
             ? await Promise.all(imagens.map(async function (dados) {
-                return dados && dados.imagem && await imagemHorizontal(dados) ? dados : null;
+                return dados && dados.imagem && await imagemValida(dados) ? dados : null;
             }))
             : [];
 

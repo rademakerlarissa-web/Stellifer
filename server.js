@@ -9,6 +9,7 @@ const mysql = require('mysql2');// Importa o módulo mysql2 para conectar ao ban
 const express = require("express");// Importa o Express para criar o servidor
 const cors = require("cors");// Importa o CORS para permitir comunicação entre front-end e back-end
 const bcrypt = require("bcrypt");// Importa o bcrypt para criptografar senhas
+const criarUsuarioRepository = require("./repositories/usuarioRepository");
 
 // Cria uma instância do Express e define a porta do servidor
 const app = express();
@@ -27,26 +28,27 @@ app.use(cors());
 // ================================
 
 // Cria a conexão com o banco de dados MySQL usando as variáveis de ambiente
-const db = mysql.createConnection({
+const db = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
+const usuarioRepository = criarUsuarioRepository(db);
 
 // Conecta ao banco de dados MySQL e trata erros de conexão
-db.connect((erro) => {
-
-    if (erro) {
-
+db.promise().getConnection()
+    .then((conexao) => {
+        console.log("✅ Conectado ao MySQL!");
+        conexao.release();
+    })
+    .catch((erro) => {
         console.error("❌ Erro ao conectar ao MySQL:");
         console.error(erro.message);
-
-        return;
-    }
-
-    console.log("✅ Conectado ao MySQL!");
-});
+    });
 
 
 // ================================
@@ -86,18 +88,8 @@ app.post("/cadastro", async (req, res) => {
 
     try {
 
-        // Verifica se o nome de usuário ou e-mail já existem no banco de dados
-        const [usuarios] = await db.promise().query(
-            `
-            SELECT id_usuario
-            FROM usuario
-            WHERE nome_usuario = ? OR email = ?
-            `,
-            [nome_usuario, email]
-        );
-
-
-        if (usuarios.length > 0) {
+        // Verifica duplicidade pelo repositório de usuários
+        if (await usuarioRepository.encontrarDuplicado(nome_usuario, email)) {
 
             return res.status(409).json({
                 mensagem: "Nome de usuário ou e-mail já cadastrado."
@@ -112,19 +104,12 @@ app.post("/cadastro", async (req, res) => {
 
 
         // Insere o usuário no banco
-        await db.promise().query(
-            `
-            INSERT INTO usuario
-            (nome, nome_usuario, email, senha)
-            VALUES (?, ?, ?, ?)
-            `,
-            [
-                nome,
-                nome_usuario,
-                email,
-                senhaCriptografada
-            ]
-        );
+        await usuarioRepository.criar({
+            nome,
+            nomeUsuario: nome_usuario,
+            email,
+            senha: senhaCriptografada
+        });
 
 
         res.status(201).json({
@@ -169,30 +154,17 @@ app.post("/login", async (req, res) => {
     try {
 
         // Procura pelo e-mail OU nome de usuário
-        const [usuarios] = await db.promise().query(
-            `
-            SELECT *
-            FROM usuario
-            WHERE email = ? OR nome_usuario = ?
-            `,
-            [
-                identificacao,
-                identificacao
-            ]
-        );
+        const usuario = await usuarioRepository.encontrarPorIdentificacao(identificacao);
 
 
         // Usuário não encontrado
-        if (usuarios.length === 0) {
+        if (!usuario) {
 
             return res.status(401).json({
                 mensagem: "E-mail, nome de usuário ou senha incorretos."
             });
 
         }
-
-
-        const usuario = usuarios[0];
 
 
         // Compara a senha digitada com o hash armazenado
