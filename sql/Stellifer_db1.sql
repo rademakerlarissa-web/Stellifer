@@ -172,7 +172,7 @@ CREATE INDEX idx_anotacao_item_data
 CREATE INDEX idx_usuario_conquista_usuario
     ON usuario_conquista (id_usuario);
 
--- Registra eventos de desbloqueio para fins de auditoria.
+-- Registra eventos de desbloqueio para analise de conquistas e recompensas.
 CREATE TABLE IF NOT EXISTS auditoria_conquista (
     id_auditoria INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT NOT NULL,
