@@ -111,6 +111,68 @@
     background-color: var(--fundo-claro);
 }
 
+.carousel-slide img.carousel-imagem-vertical {
+    object-position: right center;
+}
+
+.carousel-slide img.carousel-imagem-vertical-sem-citacao {
+    object-position: center;
+}
+
+.carousel-citacao-slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 40px 52px;
+    background: linear-gradient(135deg, var(--fundo-verde), var(--lilas-claro) 55%, var(--azul-claro));
+}
+
+.carousel-slide.carousel-citacao-slide::after {
+    display: none;
+}
+
+.carousel-citacao-slide .carousel-citacao {
+    position: relative;
+    inset: auto;
+    display: flex;
+    width: min(860px, calc(100% - 140px));
+    max-width: none;
+    max-height: 100%;
+    flex-direction: column;
+    justify-content: safe center;
+    overflow-y: auto;
+    margin: auto;
+    padding: clamp(26px, 4vw, 48px) clamp(28px, 5vw, 60px);
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--verde);
+    border-radius: var(--raio-grande);
+    background: var(--superficie, var(--fundo-claro));
+    box-shadow: var(--sombra);
+    color: var(--texto);
+    text-align: center;
+    text-shadow: none;
+    backdrop-filter: blur(6px);
+}
+
+.carousel-citacao-slide .carousel-citacao blockquote {
+    font-size: clamp(20px, 2.8vw, 32px);
+    line-height: 1.5;
+    text-shadow: none;
+}
+
+.carousel-citacao-slide .carousel-citacao.carousel-citacao-longa blockquote {
+    font-size: clamp(17px, 2.1vw, 24px);
+}
+
+.carousel-citacao-slide .carousel-citacao.carousel-citacao-muito-longa blockquote {
+    font-size: clamp(15px, 1.6vw, 19px);
+    line-height: 1.45;
+}
+
+.carousel-citacao-slide .carousel-citacao cite {
+    color: var(--texto-suave);
+}
+
 
 /* Degradê suave */
 
@@ -198,6 +260,38 @@
     backdrop-filter: blur(4px);
 }
 
+.carousel-slide-imagem-vertical-com-citacao {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+}
+
+.carousel-slide-imagem-vertical-com-citacao img {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    object-position: right center;
+}
+
+.carousel-slide-imagem-vertical-com-citacao .carousel-citacao {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    max-height: calc(100% - 92px);
+    overflow: hidden;
+    margin: 36px 12px 56px 55px;
+}
+
+.carousel-citacao.carousel-citacao-rolavel {
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
 .carousel-citacao blockquote {
 
     margin: 0;
@@ -274,6 +368,19 @@
     display: none;
 }
 
+.carousel-indicators.muitos-slides {
+    gap: 5px;
+}
+
+.carousel-indicators.muitos-slides .indicator {
+    width: 6px;
+    height: 6px;
+}
+
+.carousel-indicators.muitos-slides .indicator.active {
+    width: 18px;
+}
+
 
 .carousel-button:hover {
 
@@ -301,18 +408,27 @@
 
     position: absolute;
 
-    left: 50%;
+    left: 0;
+
+    right: 0;
 
     bottom: 20px;
 
-    transform:
-        translateX(-50%);
+    width: fit-content;
+
+    max-width: calc(100% - 150px);
+
+    margin: 0 auto;
 
     display: flex;
 
+    flex-wrap: wrap;
+
     align-items: center;
 
-    gap: 8px;
+    justify-content: center;
+
+    gap: 6px 8px;
 
     z-index: 4;
 }

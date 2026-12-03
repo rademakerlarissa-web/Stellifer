@@ -185,7 +185,7 @@
         function grupoDaObra(itemId, titulo, citacoes) {
             const chave = String(itemId);
             if (!gruposPorObra.has(chave)) {
-                const grupo = { titulo: titulo, citacoes: citacoes, imagens: [] };
+                const grupo = { id: chave, titulo: titulo, citacoes: citacoes, imagens: [] };
                 gruposPorObra.set(chave, grupo);
                 grupos.push(grupo);
             }
@@ -211,7 +211,8 @@
                 imagem: src,
                 alt: alt,
                 citacao: citacao,
-                obra: grupo.titulo
+                obra: grupo.titulo,
+                grupoId: grupo.id
             });
         }
 

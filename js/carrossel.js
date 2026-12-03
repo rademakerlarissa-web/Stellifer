@@ -31,10 +31,13 @@
     ];
     let currentSlide = 0;
     let carouselInterval = null;
+    let ajusteCitacoesTimer = null;
     let currentCitation = 0;
     let citationsInterval = null;
     let renderVersion = 0;
     let currentVideo = 0;
+    let imagensCarrossel = [];
+    let carrosselMobile = window.innerWidth <= 650;
 
     if (!container || !slidesContainer || !indicatorsContainer) { return; }
 
@@ -144,32 +147,79 @@
         reiniciarTemporizadorCitacoes();
     }
 
+    function priorizarCitacoesEmImagensVerticais(imagens) {
+        const grupos = new Map();
+        imagens.forEach(function (item) {
+            if (!item.grupoId) { return; }
+
+            if (!grupos.has(item.grupoId)) {
+                grupos.set(item.grupoId, { verticais: [], horizontais: [] });
+            }
+            grupos.get(item.grupoId)[item.vertical ? "verticais" : "horizontais"].push(item);
+        });
+
+        grupos.forEach(function (grupo) {
+            if (grupo.verticais.length === 0) { return; }
+
+            const citacoes = grupo.verticais.concat(grupo.horizontais)
+                .map(function (item) { return item.citacao; })
+                .filter(function (citacao) { return typeof citacao === "string" && citacao.trim(); })
+                .sort(function (a, b) {
+                    const palavrasA = a.trim().match(/\S+/g) || [];
+                    const palavrasB = b.trim().match(/\S+/g) || [];
+                    return palavrasB.length - palavrasA.length || b.length - a.length;
+                });
+            const imagensOrdenadas = grupo.verticais.concat(grupo.horizontais);
+
+            imagensOrdenadas.forEach(function (item, index) {
+                item.citacao = citacoes[index] || "";
+            });
+        });
+    }
+
+    function montarLegendaCitacao(dados) {
+        const legenda = document.createElement("div");
+        legenda.className = "carousel-caption carousel-citacao";
+        const totalPalavras = dados.citacao.trim().match(/\S+/g);
+        const quantidadePalavras = totalPalavras ? totalPalavras.length : 0;
+        if (quantidadePalavras > 40) {
+            legenda.classList.add("carousel-citacao-muito-longa");
+        } else if (quantidadePalavras > 20) {
+            legenda.classList.add("carousel-citacao-longa");
+        }
+        const citacao = document.createElement("blockquote");
+        citacao.textContent = "“" + dados.citacao + "”";
+        const obra = document.createElement("cite");
+        obra.textContent = dados.obra || "Obra do diário";
+        legenda.append(citacao, obra);
+        return legenda;
+    }
+
     function montarSlide(dados, index, pastel) {
         const slide = document.createElement("div");
+        const temCitacao = typeof dados.citacao === "string" && Boolean(dados.citacao.trim());
         slide.className = "carousel-slide" + (pastel ? " carousel-pastel carousel-pastel-" + (index % 3 + 1) : "");
+        if (dados.vertical && temCitacao) {
+            slide.classList.add("carousel-slide-imagem-vertical-com-citacao");
+        }
 
-        if (dados.imagem) {
+        if (dados.tipo === "citacao") {
+            slide.classList.add("carousel-citacao-slide");
+            slide.appendChild(montarLegendaCitacao(dados));
+        } else if (dados.imagem) {
             const imagem = document.createElement("img");
+            if (!temCitacao) {
+                imagem.classList.add("carousel-imagem-vertical-sem-citacao");
+            }
+            if (dados.vertical && temCitacao) {
+                imagem.classList.add("carousel-imagem-vertical");
+            }
             imagem.src = dados.imagem;
             imagem.alt = dados.alt || "Imagem adicionada ao diário";
             imagem.loading = index === 0 ? "eager" : "lazy";
             slide.appendChild(imagem);
-            if (dados.citacao) {
-                const legenda = document.createElement("div");
-                legenda.className = "carousel-caption carousel-citacao";
-                const totalPalavras = dados.citacao.trim().match(/\S+/g);
-                const quantidadePalavras = totalPalavras ? totalPalavras.length : 0;
-                if (quantidadePalavras > 40) {
-                    legenda.classList.add("carousel-citacao-muito-longa");
-                } else if (quantidadePalavras > 20) {
-                    legenda.classList.add("carousel-citacao-longa");
-                }
-                const citacao = document.createElement("blockquote");
-                citacao.textContent = "“" + dados.citacao + "”";
-                const obra = document.createElement("cite");
-                obra.textContent = dados.obra || "Obra do diário";
-                legenda.append(citacao, obra);
-                slide.appendChild(legenda);
+            if (temCitacao) {
+                slide.appendChild(montarLegendaCitacao(dados));
             }
         } else {
             const legenda = document.createElement("div");
@@ -185,13 +235,88 @@
         return slide;
     }
 
+    function renderizarSlides(imagens) {
+        const lista = imagens.length > 0 ? [] : fundosPasteis;
+        if (imagens.length > 0) {
+            imagens.forEach(function (item) {
+                if (!carrosselMobile && !item.vertical && item.citacao) {
+                    lista.push(Object.assign({}, item, { citacao: "" }));
+                    lista.push({
+                        tipo: "citacao",
+                        citacao: item.citacao,
+                        obra: item.obra
+                    });
+                    return;
+                }
+                lista.push(item);
+            });
+        }
+        const pastel = imagens.length === 0;
+
+        slidesContainer.replaceChildren();
+        indicatorsContainer.replaceChildren();
+        lista.forEach(function (dados, index) {
+            slidesContainer.appendChild(montarSlide(dados, index, pastel));
+            const indicador = document.createElement("button");
+            indicador.type = "button";
+            indicador.className = "indicator";
+            indicador.setAttribute(
+                "aria-label",
+                dados.tipo === "citacao" ? "Mostrar citação " + (index + 1) : "Mostrar imagem " + (index + 1)
+            );
+            indicador.addEventListener("click", function () {
+                mostrarSlide(index);
+                reiniciarTemporizador();
+            });
+            indicatorsContainer.appendChild(indicador);
+        });
+
+        const temVariosSlides = lista.length > 1;
+        previousButton.hidden = !temVariosSlides;
+        nextButton.hidden = !temVariosSlides;
+        indicatorsContainer.hidden = !temVariosSlides;
+        indicatorsContainer.classList.toggle("muitos-slides", lista.length > 20);
+        currentSlide = 0;
+        mostrarSlide(currentSlide);
+        reiniciarTemporizador();
+        ajustarCitacoes();
+    }
+
+    // Diminui a fonte das citações que não cabem no cartão,
+    // até o texto inteiro ficar visível (mínimo de 12px).
+    function ajustarCitacoes() {
+        slidesContainer.querySelectorAll(".carousel-citacao").forEach(function (cartao) {
+            const citacao = cartao.querySelector("blockquote");
+            if (!citacao) { return; }
+
+            citacao.style.fontSize = "";
+            cartao.classList.remove("carousel-citacao-rolavel");
+            if (cartao.offsetParent === null) { return; }
+
+            let tamanho = parseFloat(window.getComputedStyle(citacao).fontSize);
+            while (cartao.scrollHeight > cartao.clientHeight + 1 && tamanho > 12) {
+                tamanho -= 1;
+                citacao.style.fontSize = tamanho + "px";
+            }
+            // Se nem no tamanho mínimo couber, o cartão vira rolável
+            cartao.classList.toggle("carousel-citacao-rolavel", cartao.scrollHeight > cartao.clientHeight + 1);
+        });
+    }
+
     function imagemValida(dados) {
         return new Promise(function (resolve) {
             const imagem = new Image();
             imagem.onload = function () {
-                resolve(imagem.naturalWidth > 0 && imagem.naturalHeight > 0);
+                if (imagem.naturalWidth > 0 && imagem.naturalHeight > 0) {
+                    resolve({
+                        dados: dados,
+                        vertical: imagem.naturalHeight > imagem.naturalWidth
+                    });
+                    return;
+                }
+                resolve(null);
             };
-            imagem.onerror = function () { resolve(false); };
+            imagem.onerror = function () { resolve(null); };
             imagem.src = dados.imagem;
         });
     }
@@ -337,41 +462,20 @@
 
     async function renderizar(imagens, citacoes, videos) {
         const versao = ++renderVersion;
-        const imagensValidas = Array.isArray(imagens)
+        const imagensCarregadas = Array.isArray(imagens)
             ? await Promise.all(imagens.map(async function (dados) {
-                return dados && dados.imagem && await imagemValida(dados) ? dados : null;
+                return dados && dados.imagem ? await imagemValida(dados) : null;
             }))
             : [];
 
         if (versao !== renderVersion) { return; }
 
-        const imagensPaisagem = imagensValidas.filter(Boolean);
-        const lista = imagensPaisagem.length > 0 ? imagensPaisagem : fundosPasteis;
-        const pastel = imagensPaisagem.length === 0;
-
-        slidesContainer.replaceChildren();
-        indicatorsContainer.replaceChildren();
-
-        lista.forEach(function (dados, index) {
-            slidesContainer.appendChild(montarSlide(dados, index, pastel));
-            const indicador = document.createElement("button");
-            indicador.type = "button";
-            indicador.className = "indicator";
-            indicador.setAttribute("aria-label", "Mostrar imagem " + (index + 1));
-            indicador.addEventListener("click", function () {
-                mostrarSlide(index);
-                reiniciarTemporizador();
-            });
-            indicatorsContainer.appendChild(indicador);
+        const imagensValidas = imagensCarregadas.filter(Boolean).map(function (item) {
+            return Object.assign({}, item.dados, { vertical: item.vertical });
         });
-
-        const temVariosSlides = lista.length > 1;
-        previousButton.hidden = !temVariosSlides;
-        nextButton.hidden = !temVariosSlides;
-        indicatorsContainer.hidden = !temVariosSlides;
-        currentSlide = 0;
-        mostrarSlide(currentSlide);
-        reiniciarTemporizador();
+        priorizarCitacoesEmImagensVerticais(imagensValidas);
+        imagensCarrossel = imagensValidas;
+        renderizarSlides(imagensCarrossel);
         renderizarCitacoes(citacoes);
         renderizarVideos(videos);
     }
@@ -405,9 +509,23 @@
     });
 
     window.addEventListener("resize", function () {
+        const agoraMobile = window.innerWidth <= 650;
+        if (agoraMobile !== carrosselMobile) {
+            carrosselMobile = agoraMobile;
+            renderizarSlides(imagensCarrossel);
+        } else {
+            window.clearTimeout(ajusteCitacoesTimer);
+            ajusteCitacoesTimer = window.setTimeout(ajustarCitacoes, 150);
+        }
+
         const ativo = videoSlidesContainer.querySelector(".video-carousel-slide.active video");
         if (ativo) { ajustarMolduraVideo(ativo); }
     });
+
+    // As fontes da web mudam o tamanho do texto quando terminam de carregar
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(ajustarCitacoes);
+    }
 
     window.atualizarCarrosselInicio = renderizar;
     renderizar([]);

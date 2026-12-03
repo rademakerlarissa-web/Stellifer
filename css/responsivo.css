@@ -218,6 +218,15 @@
         display: none;
     }
 
+    .carousel-slide-imagem-vertical-com-citacao {
+        display: block;
+    }
+
+    .carousel-slide-imagem-vertical-com-citacao img {
+        width: 100%;
+        object-position: center;
+    }
+
     .carousel-citacao cite {
         font-size: 12px;
     }

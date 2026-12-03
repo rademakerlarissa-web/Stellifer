@@ -69,6 +69,12 @@ formulario.addEventListener("submit", async function (event) {
         alert(dados.mensagem);
 
 
+        try {
+            localStorage.setItem("stellifer-tutorial:" + nomeUsuario.toLowerCase(), "pendente");
+        } catch {
+            // O cadastro ainda funciona com o armazenamento bloqueado.
+        }
+
         // Depois de cadastrar, vai para o login
         window.location.href = "login.html";
 

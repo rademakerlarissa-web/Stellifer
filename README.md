@@ -55,6 +55,15 @@ Os vídeos adicionados por link também aparecem em um carrossel na página inic
 ![Página da obra](docs/screenshots/obra.png)
 
 
+### 🖼️ Carrossel de imagens e citações
+
+As imagens guardadas nas obras aparecem no carrossel da página inicial junto com as citações da mesma obra:
+
+- imagens verticais são exibidas ao lado de uma citação, e as citações mais longas vão para elas, onde há mais espaço;
+- no computador, as imagens horizontais aparecem sozinhas, seguidas de um slide só com a citação; no celular, a citação aparece sobre a imagem;
+- o tamanho da letra diminui até a citação caber no cartão e, se ainda assim não couber, o cartão passa a ter rolagem.
+
+
 ### 🏆 Conquistas
 
 O Stellifer possui um sistema de conquistas que transforma o registro das obras em uma pequena jornada.
@@ -119,22 +128,49 @@ Dessa forma, o Stellifer funciona não apenas como um catálogo, mas também com
 ![Anotações e citações](docs/screenshots/anotacoes.png)
 
 
-### 🧸 Seu companheiro
+### 🧚 Fadinha e fadinho
 
-Um dos elementos especiais do Stellifer é o pequeno companheiro que acompanha o usuário durante sua jornada.
+Um dos elementos especiais do Stellifer é a pequena fadinha que voa pelas páginas e acompanha o usuário durante sua jornada.
 
-O personagem pode ser personalizado através de diferentes opções de:
+Um botão na tela permite trocar entre a **fadinha** e o **fadinho**. A escolha fica salva no navegador.
 
-- nome;
-- tom de pele;
-- cabelo;
-- cor do cabelo;
-- roupa;
-- acessórios.
+<table>
+  <tr>
+    <td align="center"><img src="imagens/mascote-fadinha.png" width="260" alt="Fadinha voando"><br><sub>Fadinha voando</sub></td>
+    <td align="center"><img src="imagens/mascote-fadinha-leitura.png" width="260" alt="Fadinha lendo"><br><sub>Lendo um livro</sub></td>
+    <td align="center"><img src="imagens/mascote-fadinha-balanco.png" width="260" alt="Fadinha se balançando"><br><sub>Balançando no raminho</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="imagens/mascote-fadinha-cocegas.png" width="260" alt="Fadinha rindo"><br><sub>Rindo das cócegas</sub></td>
+    <td align="center"><img src="imagens/mascote-fadinha-curiosa.png" width="260" alt="Fadinha curiosa"><br><sub>Curiosa</sub></td>
+    <td align="center"><img src="imagens/mascote-fadinha-achou.png" width="260" alt="Fadinha encontrada"><br><sub>“Você me achou!”</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3"><img src="imagens/mascote-fadinho-cabeca-menor.png" width="520" alt="Poses do fadinho"><br><sub>O fadinho e suas poses</sub></td>
+  </tr>
+</table>
 
-O companheiro também aparece em diferentes partes da interface, trazendo pequenas interações e ajudando a criar uma identidade mais pessoal para cada usuário.
+Enquanto o usuário navega, ela:
 
-![Personalização do companheiro](docs/screenshots/companheiro.png)
+- voa pela tela e acompanha o cursor com o olhar, piscando de vez em quando;
+- pousa nos cartões, no carrossel e nos raminhos que enfeitam as laterais da página para ler, se balançar ou só observar;
+- de tempos em tempos se esconde em outra parte da página, esperando ser encontrada;
+- reage ao clique com uma fala, rindo das cócegas ou levando um susto se estava concentrada na leitura.
+
+Para quem ativou a opção de reduzir movimento no sistema, ela fica parada e troca de pose sem animações de voo.
+
+
+### 🗺️ Tutorial de boas-vindas
+
+Depois do cadastro, no primeiro acesso à página inicial, a fadinha apresenta o Stellifer em um tutorial de cinco etapas. Ela voa até cada parte que está explicando:
+
+1. como adicionar a primeira obra;
+2. como guardar vídeos do YouTube em uma obra;
+3. a busca e os filtros do Meu Diário;
+4. os gráficos de estatísticas;
+5. as páginas de Conquistas e Perfil.
+
+O tutorial pode ser pulado a qualquer momento e só aparece uma vez para cada usuário neste navegador.
 
 
 ---
@@ -190,7 +226,8 @@ O companheiro também aparece em diferentes partes da interface, trazendo pequen
 
 - Tema claro e escuro.
 - Interface inspirada em um diário.
-- Companheiro personalizável.
+- Fadinha ou fadinho como companheiro, com poses e interações.
+- Tutorial de boas-vindas guiado pela fadinha.
 - Elementos visuais e animações para tornar a experiência mais agradável.
 
 

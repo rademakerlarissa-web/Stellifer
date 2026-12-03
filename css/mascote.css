@@ -1,416 +1,303 @@
+.m-raminhos {
+    position: absolute;
+    inset: 0;
+    z-index: 98;
+    pointer-events: none;
+}
+
+.m-raminho {
+    position: absolute;
+    top: clamp(158px, 22%, 236px);
+    left: 0;
+    width: 120px;
+    height: 40px;
+    background: url("../imagens/mascote-raminho.png") center / 100% 100% no-repeat;
+}
+
+:is(.pagina-diario, .m-ramo-direita) .m-raminho[data-formato="flores"] {
+    top: var(--m-ramo-apos-topo, 300px);
+}
+
+.m-ramo-direita .m-raminho[data-formato="flores"] {
+    right: 0;
+    left: auto;
+    transform: scaleX(-1);
+}
+
+.m-raminho[data-formato="bifurcado"] {
+    inset: 53% 0 auto auto;
+    background: none;
+    transform: scaleX(-1);
+}
+
+.m-raminho[data-formato="curvo"] {
+    top: 81%;
+    background: none;
+}
+
+.m-raminho:is([data-formato="bifurcado"], [data-formato="curvo"])::before {
+    position: absolute;
+    inset: 0;
+    background: url("../imagens/mascote-raminhos-variantes.png") no-repeat;
+    content: "";
+}
+
+.m-raminho[data-formato="bifurcado"]::before {
+    background-size: 110% 181%;
+    background-position: 55% top;
+    clip-path: polygon(0 0, 100% 0, 100% 60%, 42% 60%, 42% 100%, 0 100%);
+}
+
+.m-raminho[data-formato="curvo"]::before {
+    background-size: 110% 170.75%;
+    background-position: 55% bottom;
+    clip-path: polygon(0 22%, 42% 22%, 42% 0, 100% 0, 100% 100%, 0 100%);
+}
+
 #mascote {
     position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 900;
+    inset: 0 auto auto 0;
+    z-index: 99;
     width: 0;
     height: 0;
     pointer-events: none;
-    will-change: transform;
 }
 
-#mascote .m-svg {
+#mascote .m-sprite {
     position: absolute;
-    top: -125px;
-    left: -60px;
+    top: 0;
+    left: 0;
+    transform: rotate(var(--m-pirueta, 0deg)) scaleX(var(--m-direcao, 1))
+        translate(var(--m-ancora-x), var(--m-ancora-y));
+    transform-origin: 0 0;
+    --m-imagem: url("../imagens/mascote-fadinha.png");
+}
+
+#mascote .m-sprite::before,
+#mascote .m-cabeca {
+    position: absolute;
+    inset: 0;
+    background-image: var(--m-imagem);
+    background-position: inherit;
+    background-size: inherit;
+    background-repeat: no-repeat;
+}
+
+#mascote .m-sprite::before {
+    content: "";
+}
+
+#mascote .m-cabeca {
+    visibility: hidden;
+}
+
+#mascote .m-piscando .m-cabeca {
+    visibility: visible;
+    background-image: none;
+}
+
+#mascote .m-palpebra {
+    display: none;
+    position: absolute;
+    box-sizing: border-box;
+    border-bottom: 1px solid #5c3527;
+    border-radius: 42% 48% 50% 50%;
+    background: linear-gradient(#eab896, #e5aa89);
+    transform: scaleY(var(--m-piscar, 0));
+    transform-origin: center top;
+}
+
+#mascote .m-piscando .m-palpebra {
     display: block;
-    width: 120px;
-    height: 135px;
-    overflow: visible;
-    transform: scale(var(--m-escala, 1));
-    transform-origin: 60px 125px;
-    pointer-events: none;
 }
 
-#mascote .m-hit {
-    fill: transparent;
-    pointer-events: all;
-    cursor: grab;
-    touch-action: none;
+#mascote .m-movendo-cabeca:is([data-pose="voo"], [data-pose="balanco"], [data-pose="curiosa"])::before {
+    mask-image: radial-gradient(
+        ellipse var(--m-rosto-largura) var(--m-rosto-altura) at var(--m-rosto-x) var(--m-rosto-y),
+        transparent 84%, #000 99%
+    );
 }
 
-#mascote.m-agarrado .m-hit {
-    cursor: grabbing;
+#mascote .m-movendo-cabeca:is([data-pose="voo"], [data-pose="balanco"], [data-pose="curiosa"]) .m-cabeca {
+    visibility: visible;
+    background-image: var(--m-imagem);
+    mask-image: radial-gradient(
+        ellipse var(--m-rosto-largura) var(--m-rosto-altura) at var(--m-rosto-x) var(--m-rosto-y),
+        #000 86%, transparent 100%
+    );
+    transform-origin: var(--m-pescoco-x) var(--m-pescoco-y);
+    transform: rotate(var(--m-olhar, 0deg));
 }
 
-.m-svg .m-sombra {
-    fill: rgba(48, 39, 27, 0.2);
+#mascote .m-sprite[data-pose="cocegas"] {
+    --m-imagem: url("../imagens/mascote-fadinha-cocegas.png");
+    transform: translate(var(--m-ancora-x), var(--m-ancora-y));
 }
 
-.m-svg .m-pele {
-    fill: var(--m-pele, #a06b44);
+#mascote .m-sprite[data-pose="leitura"] {
+    --m-imagem: url("../imagens/mascote-fadinha-leitura.png");
+    transform: translate(var(--m-ancora-x), var(--m-ancora-y));
 }
 
-.m-svg .m-pele-s {
-    fill: var(--m-pele-s, #825737);
+#mascote .m-sprite[data-pose="balanco"] {
+    --m-imagem: url("../imagens/mascote-fadinha-balanco.png");
+    transform: translate(var(--m-ancora-x), var(--m-ancora-y));
 }
 
-.m-svg .m-cabelo {
-    fill: var(--m-cabelo, #23150f);
+#mascote .m-sprite[data-pose="curiosa"] {
+    --m-imagem: url("../imagens/mascote-fadinha-curiosa.png");
+    transform: translate(var(--m-ancora-x), var(--m-ancora-y));
 }
 
-.m-svg .m-traco-cabelo {
-    fill: none;
-    stroke: var(--m-cabelo, #23150f);
-    stroke-linecap: round;
-    stroke-width: 5;
+#mascote .m-sprite[data-pose="achou"] {
+    --m-imagem: url("../imagens/mascote-fadinha-achou.png");
+    transform: translate(var(--m-ancora-x), var(--m-ancora-y));
 }
 
-.m-svg .m-camisa {
-    fill: var(--m-camisa, #f0c75e);
+#mascote .m-sprite[data-personagem="fadinho"] {
+    --m-imagem: url("../imagens/mascote-fadinho-cabeca-menor.png");
 }
 
-.m-svg .m-calca {
-    fill: var(--m-calca, #5b6f87);
+.m-trocar-mascote {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 101;
+    min-height: 40px;
+    padding: 6px 13px;
+    border: 1px solid #a1b28c;
+    border-radius: 999px;
+    background: #edf4e5;
+    color: #273820;
+    font: 600 13px/1.25 system-ui, sans-serif;
+    cursor: pointer;
 }
 
-.m-svg .m-sapato {
-    fill: #49352d;
+.m-trocar-mascote:hover {
+    background: #dcebcf;
 }
 
-.m-svg .m-estrela-peito {
-    fill: #f7d96a;
+.m-trocar-mascote:focus-visible {
+    outline: 2px solid #48662d;
+    outline-offset: 2px;
 }
 
-.m-svg .m-a-lenco,
-.m-svg .m-a-chapeu,
-.m-svg .m-a-oculos,
-.m-svg .m-a-estrela {
-    display: none;
+.m-tutorial {
+    position: fixed;
+    z-index: 105;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(440px, calc(100% - 24px));
+    max-height: 65vh;
+    overflow: auto;
+    padding: 16px 18px;
+    border: 1px solid #a1b28c;
+    border-radius: 16px;
+    background: var(--superficie, #fbfff5);
+    color: var(--texto, #273820);
+    box-shadow: 0 12px 36px #17241340;
 }
 
-.m-svg[data-acessorio="lenco"] .m-a-lenco,
-.m-svg[data-acessorio="chapeu"] .m-a-chapeu,
-.m-svg[data-acessorio="oculos"] .m-a-oculos,
-.m-svg[data-acessorio="estrela"] .m-a-estrela {
-    display: initial;
+.m-tutorial h2 {
+    margin: 3px 0 6px;
+    font-size: 1.15rem;
 }
 
-.m-svg[data-cabelo="curto"] .m-h-curto,
-.m-svg[data-cabelo="cacheado"] .m-h-cacheado,
-.m-svg[data-cabelo="afro"] .m-h-afro,
-.m-svg[data-cabelo="topete"] .m-h-topete {
-    display: initial;
+.m-tutorial p {
+    margin: 0;
 }
 
-.m-svg[data-cabelo="curto"] .m-h-cacheado,
-.m-svg[data-cabelo="curto"] .m-h-afro,
-.m-svg[data-cabelo="curto"] .m-h-topete,
-.m-svg[data-cabelo="cacheado"] .m-h-curto,
-.m-svg[data-cabelo="cacheado"] .m-h-afro,
-.m-svg[data-cabelo="cacheado"] .m-h-topete,
-.m-svg[data-cabelo="afro"] .m-h-curto,
-.m-svg[data-cabelo="afro"] .m-h-cacheado,
-.m-svg[data-cabelo="afro"] .m-h-topete,
-.m-svg[data-cabelo="topete"] .m-h-curto,
-.m-svg[data-cabelo="topete"] .m-h-cacheado,
-.m-svg[data-cabelo="topete"] .m-h-afro {
-    display: none;
-}
-
-.m-svg .m-olhos-fechados path,
-.m-svg .m-olhos-felizes path,
-.m-svg .m-sobr-e,
-.m-svg .m-sobr-d,
-.m-svg .m-nariz,
-.m-svg .m-boca {
-    fill: none;
-    stroke: #4c2b20;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-}
-
-.m-svg .m-sobr-e,
-.m-svg .m-sobr-d {
-    stroke: var(--m-sobr, #1c100c);
-    stroke-width: 2;
-}
-
-.m-svg .m-boca {
-    stroke-width: 1.6;
-}
-
-.m-svg .m-rubor {
-    fill: #f08a7a;
-}
-
-.m-svg .m-ioio-fio {
-    stroke: #6a4a34;
-    stroke-width: 1.4;
-}
-
-.m-svg .m-fx text {
-    fill: #5b754e;
-    font-family: sans-serif;
-    font-size: 14px;
+.m-tutorial-etapa {
+    font-size: 0.8rem;
     font-weight: 700;
 }
 
-.m-balao {
-    position: fixed;
-    z-index: 901;
-    top: 0;
-    left: 0;
-    max-width: min(250px, calc(100vw - 32px));
-    padding: 9px 13px;
-    border: 1px solid rgba(100, 76, 49, 0.15);
-    border-radius: 15px;
-    background: #fffaf0;
-    box-shadow: 0 5px 18px rgba(48, 39, 27, 0.16);
-    color: #463729;
-    font: 600 14px/1.4 "Nunito", sans-serif;
-    text-align: center;
-    pointer-events: none;
-    will-change: transform;
+.m-tutorial-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-top: 12px;
 }
 
-.m-balao:after {
-    position: absolute;
-    bottom: -7px;
-    left: calc(50% + var(--cauda, 0px));
-    width: 12px;
-    height: 12px;
-    border-right: 1px solid rgba(100, 76, 49, 0.15);
-    border-bottom: 1px solid rgba(100, 76, 49, 0.15);
-    background: #fffaf0;
-    content: "";
-    transform: translateX(-50%) rotate(45deg);
-}
-
-.m-fab {
-    position: fixed;
-    right: 22px;
-    bottom: 22px;
-    z-index: 1001;
-    display: grid;
-    width: 54px;
-    height: 54px;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: #7fa36f;
-    box-shadow: 0 5px 18px rgba(48, 39, 27, 0.22);
-    color: #fffaf0;
+.m-tutorial-acoes button {
+    min-height: 40px;
+    padding: 5px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
-    transition: background 160ms ease, transform 160ms ease;
 }
 
-.m-fab:hover {
-    background: #668b58;
-    transform: translateY(-2px);
+.m-tutorial-acoes button.m-tutorial-proximo {
+    background: #385831;
+    color: #fff;
 }
 
-.m-fab:focus-visible,
-.m-painel button:focus-visible,
-.m-painel input:focus-visible {
-    outline: 3px solid #d7aa4b;
+.m-tutorial-acoes button:focus-visible,
+.m-tutorial-destaque {
+    outline: 3px solid #b79348;
     outline-offset: 3px;
 }
 
-.m-fab svg {
-    width: 29px;
-    height: 29px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.7;
-}
-
-.m-painel {
-    position: fixed;
-    right: 22px;
-    bottom: 88px;
-    z-index: 1000;
-    width: min(370px, calc(100vw - 32px));
-    max-height: min(78vh, 680px);
-    overflow: auto;
-    padding: 18px;
-    border: 1px solid rgba(100, 76, 49, 0.16);
-    border-radius: 20px;
-    background: #fffaf0;
-    box-shadow: 0 12px 36px rgba(48, 39, 27, 0.2);
-    color: #463729;
-    font-family: "Nunito", sans-serif;
-}
-
-.m-painel[hidden] {
-    display: none;
-}
-
-.m-painel-topo {
-    display: flex;
-    min-height: 82px;
-    align-items: center;
-    gap: 12px;
-    padding-right: 34px;
-}
-
-.m-previa {
-    position: relative;
-    flex: 0 0 62px;
-    width: 62px;
-    height: 76px;
-    overflow: hidden;
-}
-
-.m-previa .m-svg {
+#mascote .m-interagir {
     position: absolute;
-    top: 0;
+    top: -41px;
+    left: -23px;
+    width: 46px;
+    height: 76px;
+    padding: 0;
+    border: 0;
+    border-radius: 45%;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+#mascote .m-interagir:focus-visible {
+    outline: 2px solid #48662d;
+    outline-offset: 2px;
+}
+
+#mascote:is([data-pose="leitura"], [data-pose="balanco"], [data-pose="achou"], [data-pose="curiosa"]) .m-interagir {
+    top: -64px;
+}
+
+#mascote:is([data-pose="leitura"], [data-pose="balanco"], [data-pose="achou"], [data-pose="curiosa"]) .m-balao {
+    bottom: 72px;
+}
+
+#mascote .m-balao {
+    position: absolute;
+    bottom: 48px;
     left: 50%;
-    width: 72px;
-    height: 81px;
-    overflow: visible;
+    width: max-content;
+    max-width: 108px;
+    padding: 7px 10px;
+    border: 1px solid #b8c7a7;
+    border-radius: 12px;
+    background: #fbfff5;
+    color: #273820;
+    font: 600 13px/1.3 system-ui, sans-serif;
+    text-align: center;
     transform: translateX(-50%);
 }
 
-.m-painel-titulos {
-    min-width: 0;
-}
-
-.m-painel-titulos h2 {
-    margin: 0;
-    color: #463729;
-    font: 600 20px/1.2 "Fraunces", serif;
-}
-
-.m-painel-titulos p {
-    margin: 5px 0 0;
-    color: #75644f;
-    font-size: 13px;
-}
-
-.m-fechar {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    display: grid;
-    width: 32px;
-    height: 32px;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: #75644f;
-    cursor: pointer;
-    font-size: 24px;
-}
-
-.m-fechar:hover {
-    background: rgba(127, 163, 111, 0.14);
-}
-
-.m-campos {
-    display: grid;
-    gap: 13px;
-    margin-top: 14px;
-}
-
-.m-campo {
-    display: grid;
-    gap: 6px;
-    color: #594a39;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.m-campo input[type="text"] {
-    width: 100%;
-    padding: 9px 11px;
-    border: 1px solid #ded3bf;
-    border-radius: 10px;
-    background: #fffdf8;
-    color: #463729;
-    font: 600 14px "Nunito", sans-serif;
-}
-
-.m-grupo {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-}
-
-.m-chip {
-    padding: 6px 10px;
-    border: 1px solid #ded3bf;
-    border-radius: 999px;
-    background: #fffdf8;
-    color: #594a39;
-    cursor: pointer;
-    font: 600 12px "Nunito", sans-serif;
-}
-
-.m-chip:hover,
-.m-chip.marcado {
-    border-color: #7fa36f;
-    background: #edf3e9;
-    color: #496640;
-}
-
-.m-cor {
-    position: relative;
-    width: 27px;
-    height: 27px;
+#mascote .m-balao:empty {
     padding: 0;
-    border: 2px solid #fffdf8;
-    border-radius: 50%;
-    background: var(--cor, #ccc);
-    box-shadow: 0 0 0 1px #d4c8b4;
-    cursor: pointer;
-}
-
-.m-cor.marcado {
-    box-shadow: 0 0 0 2px #668b58;
-}
-
-.m-interruptor {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: #594a39;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.m-interruptor input {
-    width: 17px;
-    height: 17px;
-    accent-color: #7fa36f;
-}
-
-.m-painel-rodape {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid #e9dfce;
-}
-
-.m-restaurar {
-    padding: 7px 10px;
     border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #75644f;
-    cursor: pointer;
-    font: 700 12px "Nunito", sans-serif;
 }
 
-.m-restaurar:hover {
-    background: rgba(127, 163, 111, 0.14);
-    color: #496640;
-}
-
-@media (max-width: 480px) {
-    .m-fab {
-        right: 14px;
-        bottom: 14px;
+@media (max-width: 600px) {
+    .m-raminho {
+        width: 88px;
+        height: 30px;
     }
 
-    .m-painel {
-        right: 12px;
-        bottom: 78px;
-        width: calc(100vw - 24px);
-        max-height: 78vh;
-        padding: 15px;
+    #mascote .m-balao {
+        max-width: 84px;
     }
 }
