@@ -915,20 +915,6 @@
     // EXPORTAR
     // =================================================
 
-    const artesConquistas = new Map(Def.CONQUISTAS.map(function (conquista) {
-        return [conquista.nome, conquista.arte];
-    }));
-
-    function iconeConquistaHTML(conquista) {
-        const arte = artesConquistas.get(conquista.nome);
-        if (arte === undefined) { return esc(conquista.icone || ""); }
-
-        const coluna = arte % 8;
-        const linha = Math.floor(arte / 8);
-        return '<span class="arte-conquista" aria-hidden="true" style="background-position:' +
-            (coluna * 100 / 7) + '% ' + (linha * 20) + '%"></span>';
-    }
-
     window.Stellifer = {
         STATUS: STATUS,
         TIPOS: TIPOS,
@@ -938,7 +924,6 @@
         hoje: hoje,
         estrelas: estrelas,
         capaHTML: capaHTML,
-        iconeConquistaHTML: iconeConquistaHTML,
         comprimirImagem: comprimirImagem,
         aviso: aviso,
         aoSalvar: aoSalvar,

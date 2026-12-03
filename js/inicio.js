@@ -146,7 +146,7 @@
             cartao.className = "conquista";
             const icone = document.createElement("div");
             icone.className = "conquista-icone";
-            icone.textContent = conquista.icone;
+            icone.appendChild(window.criarIconeConquista(conquista));
             const info = document.createElement("div");
             info.className = "conquista-info";
             const nome = document.createElement("strong");

@@ -1,0 +1,15 @@
+.arte-conquista {
+    display: block;
+    width: 100%;
+    max-width: 72px;
+    aspect-ratio: 1;
+    background: url("../imagens/conquistas-fadas.png") no-repeat;
+    background-size: 800% 600%;
+}
+
+.icone-trofeu {
+    width: 1.4em;
+    height: 1.4em;
+    object-fit: contain;
+    vertical-align: middle;
+}
