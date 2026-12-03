@@ -170,8 +170,8 @@
         const leitura = indice >= quadroLendo && indice < quadroBalanco;
         const escalaPose = curiosa
             ? (fadinho ? 1.3 : 0.35)
-            : balanco ? 0.72
-                : fadinho ? 1.6
+            : fadinho ? 1.6
+                : balanco ? 0.72
                     : retrato ? 0.45
                         : leitura ? 0.93 : 1;
         const escala = (telaPequena.matches ? 0.133 : 0.165) * escalaPose;

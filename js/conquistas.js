@@ -13,7 +13,7 @@
 
     function cartao(c) {
         return '<article class="conquista-card' + (c.desbloqueada ? "" : " travada") + '">' +
-            '<div class="icone" aria-hidden="true">' + c.icone + '</div>' +
+            '<div class="icone" aria-hidden="true">' + S.iconeConquistaHTML(c) + '</div>' +
             '<div>' +
                 '<h3>' + esc(c.nome) + '</h3>' +
                 '<p>' + esc(c.descricao) + '</p>' +

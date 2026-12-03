@@ -66,7 +66,8 @@
             $("conquistas-mini").innerHTML = ordenadas.map(function (q) {
                 return '<div class="conquista-mini' + (q.desbloqueada ? "" : " travada") +
                        '" title="' + esc(q.nome + " — " + q.descricao) + '" role="img" aria-label="' +
-                       esc(q.nome + (q.desbloqueada ? "" : " (bloqueada)")) + '">' + q.icone + '</div>';
+                       esc(q.nome + (q.desbloqueada ? "" : " (bloqueada)")) + '">' +
+                       S.iconeConquistaHTML(q) + '</div>';
             }).join("");
         } catch (e) {
             $("conquistas-mini").textContent = "";
